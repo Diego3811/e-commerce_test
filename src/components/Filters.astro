@@ -1,0 +1,60 @@
+---
+import '../styles/products.css';
+import type { Product } from '../data/products';
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+const categories = Array.from(new Set(products.map(p => p.category)));
+---
+
+<div class="filters">
+  <h3 class="filter-title">Filtros</h3>
+  
+  <div class="filter-group">
+    <label>
+      <input type="checkbox" value="all" checked class="category-filter" />
+      Todas las categorías
+    </label>
+  </div>
+
+  {categories.map(category => (
+    <div class="filter-group">
+      <label>
+        <input type="checkbox" value={category} class="category-filter" />
+        {category}
+      </label>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const filters = document.querySelectorAll('.category-filter') as NodeListOf<HTMLInputElement>;
+    
+    filters.forEach(filter => {
+      filter.addEventListener('change', () => {
+        const allCheckbox = document.querySelector('.category-filter[value="all"]') as HTMLInputElement;
+        const otherCheckboxes = document.querySelectorAll('.category-filter:not([value="all"])') as NodeListOf<HTMLInputElement>;
+        
+        if (filter.value === 'all') {
+          otherCheckboxes.forEach(cb => {
+            cb.checked = false;
+          });
+        } else if (allCheckbox) {
+          allCheckbox.checked = false;
+        }
+        
+        const selectedCategories = Array.from(otherCheckboxes)
+          .filter(cb => cb.checked)
+          .map(cb => cb.value);
+        
+        window.dispatchEvent(new CustomEvent('filterChange', { 
+          detail: { categories: selectedCategories } 
+        }));
+      });
+    });
+  });
+</script>

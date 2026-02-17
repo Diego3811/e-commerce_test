@@ -1,0 +1,27 @@
+---
+import '../styles/sections.css';
+import ProductCard from './ProductCard.astro';
+import type { Product } from '../data/products';
+
+interface Props {
+  title: string;
+  products: Product[];
+}
+
+const { title, products } = Astro.props;
+---
+
+<section class="section-block">
+  <div class="section-header">
+    <h3>{title}</h3>
+    <a href="#" class="see-all">Ver todo</a>
+  </div>
+
+  <div class="section-row">
+    {products.map(p => (
+      <div class="section-item">
+        <ProductCard product={p} />
+      </div>
+    ))}
+  </div>
+</section>

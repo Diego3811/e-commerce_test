@@ -1,0 +1,235 @@
+🎯 GUÍA DE CARACTERÍSTICAS Y USO DEL E-COMMERCE
+================================================
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🏪 PANTALLA PRINCIPAL                                       │
+└─────────────────────────────────────────────────────────────┘
+
+Header:
+  - Logo "🛍️ MegaShop" (clickeable, vuelve al inicio)
+  - Barra de búsqueda en el centro
+  - "🛒 Carrito" con contador de items
+
+Contenido Principal:
+  - Filtros a la izquierda (categorías)
+  - Grid de 8 productos a la derecha
+  - Cada producto muestra:
+    * Imagen
+    * Nombre
+    * Descripción
+    * Precio
+    * Botón "Agregar"
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🔍 FUNCIÓN DE BÚSQUEDA                                      │
+└─────────────────────────────────────────────────────────────┘
+
+Cómo funciona:
+  1. Escribe un texto en la barra de búsqueda
+  2. Los productos se filtran EN VIVO (sin necesidad de presionar enter)
+  3. Se busca en el nombre del producto
+  4. Limpia la búsqueda para ver todos
+
+Ejemplo:
+  - Escribe "Laptop" → muestra solo Laptop Gaming
+  - Escribe "audio" → muestra solo Auriculares
+  - Limpia → muestra todos nuevamente
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🏷️ FUNCIÓN DE FILTROS                                      │
+└─────────────────────────────────────────────────────────────┘
+
+Panel de Filtros:
+  ☑ Todas las categorías (seleccionado por defecto)
+  ☐ Electrónica (4 productos)
+  ☐ Audio (1 producto)
+  ☐ Wearables (1 producto)
+  ☐ Fotografía (1 producto)
+  ☐ Accesorios (2 productos)
+
+Comportamiento:
+  - Al seleccionar una categoría, se deselecciona "Todas"
+  - Puedes seleccionar múltiples categorías
+  - Se combinan ambos filtros (búsqueda + categoría)
+  - Los cambios son inmediatos
+
+Ejemplo:
+  - Selecciona "Electrónica" → 4 productos
+  - Selecciona "Accesorios" también → 6 productos
+  - Selecciona todas → todos se muestran
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🛒 CARRITO DE COMPRAS                                       │
+└─────────────────────────────────────────────────────────────┘
+
+Agregar a Carrito:
+  1. Haz clic en "Agregar" en cualquier producto
+  2. Si es la primera vez, se abre el carrito automáticamente
+  3. El botón "Carrito" en el header muestra un número (cantidad)
+  4. El carrito se guarda en el navegador (localStorage)
+
+Vista del Carrito:
+  - Se abre como un panel desde la derecha
+  - Muestra todos los productos agregados
+  - Cada item tiene:
+    * Imagen del producto
+    * Nombre
+    * Precio unitario
+    * Botones - y + para cambiar cantidad
+    * Botón "Eliminar"
+
+Modificar Carrito:
+  - Click en + : aumenta cantidad del producto
+  - Click en - : disminuye cantidad (mínimo 1)
+  - Click "Eliminar" : quita el producto del carrito
+  - Los cambios se guardan automáticamente
+
+Cerrar Carrito:
+  - Click botón ✕ en la parte superior
+  - Click en el fondo oscuro
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 💳 RESUMEN Y PAGO                                           │
+└─────────────────────────────────────────────────────────────┘
+
+En el pie del carrito verás:
+
+  Cantidad: 5 items
+  Subtotal: $1,234.56
+  Impuestos (16%): $197.53
+  ────────────────────
+  Total: $1,432.09
+
+Cálculo Automático:
+  - Se actualiza cada vez que cambias cantidades
+  - Impuestos: 16% del subtotal
+  - Total: Subtotal + Impuestos
+
+Proceder al Pago:
+  - Click en "Proceder al Pago"
+  - Se muestra un resumen
+  - El carrito se limpia
+  - Se cierra automáticamente
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 💾 PERSISTENCIA DEL CARRITO                                 │
+└─────────────────────────────────────────────────────────────┘
+
+El carrito se guarda automáticamente:
+  - En localStorage del navegador
+  - Los datos persisten incluso si:
+    * Cierras la pestaña
+    * Cierras el navegador
+    * Actualizas la página
+  
+Para limpiar:
+  - Elimina todos los productos
+  - O borra el localStorage del navegador
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🎨 COMBINANDO BÚSQUEDA Y FILTROS                            │
+└─────────────────────────────────────────────────────────────┘
+
+Ejemplo 1:
+  1. Selecciona "Electrónica" en filtros
+  2. Escribe "Monitor" en búsqueda
+  3. Resultado: Solo "Monitor 4K" (en Electrónica)
+
+Ejemplo 2:
+  1. Selecciona "Accesorios" en filtros
+  2. Escribe "Gaming" en búsqueda
+  3. Resultado: "Mouse Gaming" y "Teclado Mecánico"
+
+Ejemplo 3:
+  1. Selecciona "Electrónica" Y "Fotografía"
+  2. Escribe "Digital" en búsqueda
+  3. Resultado: "Cámara Digital"
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🔧 CÓMO PERSONALIZAR                                        │
+└─────────────────────────────────────────────────────────────┘
+
+Agregar un Nuevo Producto:
+
+1. Abre: src/data/products.ts
+2. Agrega al final del array:
+
+   {
+     id: 9,
+     name: "Product Name",
+     price: 99.99,
+     category: "Category Name",
+     image: "https://image-url.com/image.jpg",
+     description: "Product description"
+   }
+
+3. Guarda el archivo
+4. Verás el producto automáticamente en el sitio
+
+Cambiar Colores:
+
+1. Abre css de cada componente
+2. Busca los colores (ej: #667eea)
+3. Reemplaza con tu color
+4. Se actualiza inmediatamente
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 📱 RESPONSIVE (MÓVIL Y TABLET)                              │
+└─────────────────────────────────────────────────────────────┘
+
+El diseño se adapta a:
+  - Desktop (1200px+)
+  - Tablet (768px - 1199px)
+  - Móvil (menos de 768px)
+
+En móvil:
+  - Grid se reduce a 2-3 columnas
+  - Filtros se pueden ocultar
+  - Carrito sigue siendo lateral (en móvil toma ancho)
+  - Todo sigue siendo funcional
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ⌨️ ATAJOS Y TIPS                                             │
+└─────────────────────────────────────────────────────────────┘
+
+Tips Útiles:
+  - El contador en el carrito se actualiza en tiempo real
+  - Puedes descargar/clonar el proyecto entero
+  - Todos los estilos están separados en /src/styles/
+  - Los componentes son reutilizables
+  - La lógica está en TypeScript (sin errores de tipo)
+
+Desarrollo:
+  - npm run dev : Inicia servidor local
+  - npm run build : Compila para producción
+  - npm run preview : Vista previa del build
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 🎯 PRÓXIMAS FUNCIONES (OPCIONALES)                          │
+└─────────────────────────────────────────────────────────────┘
+
+Puedes agregar:
+  ✨ Login / Autenticación
+  ✨ Carrito guardado en servidor
+  ✨ Historial de compras
+  ✨ Wishlist (favoritos)
+  ✨ Reviews y ratings
+  ✨ Recomendaciones
+  ✨ Descuentos y códigos
+  ✨ Múltiples idiomas
+  ✨ Dark mode
+  ✨ Sistema de notificaciones
+  ✨ Pasarela de pagos (Stripe, PayPal)
+
+
+¡Disfruta del e-commerce! 🚀

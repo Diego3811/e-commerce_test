@@ -1,0 +1,85 @@
+---
+import '../styles/products.css';
+import type { Product } from '../data/products';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+
+// Función para generar estrellas
+const renderStars = (rating: number) => {
+  const stars = [];
+  for (let i = 0; i < 5; i++) {
+    if (i < Math.floor(rating)) {
+      stars.push('★');
+    } else if (i < rating) {
+      stars.push('½');
+    } else {
+      stars.push('☆');
+    }
+  }
+  return stars.join('');
+};
+
+const discount = product.originalPrice 
+  ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+  : 0;
+---
+
+<div class="product-card">
+  <img src={product.image} alt={product.name} class="product-image" />
+  <div class="product-info">
+    {product.prime && <div class="prime-badge">✓ Prime</div>}
+    
+    <h3 class="product-name">{product.name}</h3>
+    
+    <div class="product-rating">
+      <span class="stars">{renderStars(product.rating)}</span>
+      <span class="rating-count">({product.reviews})</span>
+    </div>
+    
+    <div class="product-price-section">
+      <div class="product-price">
+        ${product.price.toFixed(2)}
+        {product.originalPrice && (
+          <>
+            <span class="price-original">${product.originalPrice.toFixed(2)}</span>
+            <span class="discount">-{discount}%</span>
+          </>
+        )}
+      </div>
+    </div>
+
+    <button 
+      class="add-to-cart-btn" 
+      data-product-id={product.id}
+      data-product-name={product.name}
+      data-product-price={product.price}
+      data-product-image={product.image}
+    >
+      Añadir al carrito
+    </button>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const buttons = document.querySelectorAll('.add-to-cart-btn');
+    
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const btn = button as HTMLButtonElement;
+        const product = {
+          id: parseInt(btn.dataset.productId || '0'),
+          name: btn.dataset.productName || '',
+          price: parseFloat(btn.dataset.productPrice || '0'),
+          image: btn.dataset.productImage || '',
+        };
+        
+        window.dispatchEvent(new CustomEvent('addToCart', { detail: product }));
+      });
+    });
+  });
+</script>

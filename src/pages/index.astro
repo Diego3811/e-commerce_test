@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Filters from '../components/Filters.astro';
+import Cart from '../components/Cart.astro';
+import { products } from '../data/products';
+import '../styles/products.css';
+import '../styles/sections.css';
+import Section from '../components/Section.astro';
+---
+
+<Layout title="MegaShop - E-commerce">
+  <Header cartCount={0} />
+  
+  <div class="container main-layout">
+    <aside class="sidebar">
+      <Filters products={products} />
+    </aside>
+
+    <main class="main-content">
+      <div class="hero">
+        <div class="container">
+          <div class="hero-text">
+            <h1>Ofertas y más en MegaShop</h1>
+            <p>Encuentra los mejores precios del día en electrónica, accesorios y más.</p>
+          </div>
+          <a class="hero-cta" href="#">Ver ofertas</a>
+        </div>
+      </div>
+
+      <Section title="Ofertas del día" products={products.filter(p => p.originalPrice && ((p.originalPrice - p.price) / p.originalPrice) >= 0.15)} />
+      <Section title="Más vendidos" products={products.slice().sort((a,b) => b.reviews - a.reviews).slice(0,6)} />
+      <Section title="Recomendados para ti" products={products.filter(p => p.prime)} />
+
+      <section class="all-products">
+        <h2 style="margin: 0 0 12px 0;">Todos los productos</h2>
+        <div class="products-grid" id="productsGrid">
+          {products.map(product => (
+            <ProductCard product={product} />
+          ))}
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <Cart />
+
+  <script>
+    let searchQuery: string = '';
+    let selectedCategories: string[] = [];
+
+    function applyFilters() {
+      const cards = document.querySelectorAll('.product-card');
+      const productsData = [
+        { name: 'Laptop Gaming', categories: ['Electrónica'] },
+        { name: 'Auriculares Inalámbricos', categories: ['Audio'] },
+        { name: 'Smartwatch', categories: ['Wearables'] },
+        { name: 'Cámara Digital', categories: ['Fotografía'] },
+        { name: 'Tablet 10 pulgadas', categories: ['Electrónica'] },
+        { name: 'Mouse Gaming', categories: ['Accesorios'] },
+        { name: 'Teclado Mecánico', categories: ['Accesorios'] },
+        { name: 'Monitor 4K', categories: ['Electrónica'] }
+      ];
+      
+      cards.forEach((card, index) => {
+        const name = card.querySelector('.product-name')?.textContent || '';
+        const productCategory = productsData[index]?.categories[0] || '';
+        
+        let show = true;
+
+        // Apply search filter
+        if (searchQuery && !name.toLowerCase().includes(searchQuery.toLowerCase())) {
+          show = false;
+        }
+
+        // Apply category filter
+        if (selectedCategories.length > 0 && !selectedCategories.includes(productCategory)) {
+          show = false;
+        }
+
+        const element = card as HTMLElement;
+        element.style.display = show ? 'block' : 'none';
+      });
+    }
+
+    // Search event listener
+    window.addEventListener('search', (e: Event) => {
+      const customEvent = e as CustomEvent;
+      searchQuery = customEvent.detail.query;
+      applyFilters();
+    });
+
+    // Filter event listener
+    window.addEventListener('filterChange', (e: Event) => {
+      const customEvent = e as CustomEvent;
+      selectedCategories = customEvent.detail.categories;
+      applyFilters();
+    });
+  </script>
+</Layout>

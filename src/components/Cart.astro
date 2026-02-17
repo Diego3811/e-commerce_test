@@ -1,0 +1,186 @@
+---
+import '../styles/cart.css';
+---
+
+<div class="backdrop" id="cartBackdrop"></div>
+
+<div class="cart-modal" id="cartModal">
+  <div class="cart-header">
+    <h2>🛒 Mi Carrito</h2>
+    <button class="close-button" id="closeCart">✕</button>
+  </div>
+
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Tu carrito está vacío</div>
+  </div>
+
+  <div class="cart-footer">
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>Cantidad:</span>
+        <span id="totalItems">0</span>
+      </div>
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span id="subtotal">$0.00</span>
+      </div>
+      <div class="summary-row">
+        <span>Impuestos (16%):</span>
+        <span id="taxes">$0.00</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total:</span>
+        <span id="total">$0.00</span>
+      </div>
+    </div>
+    <button class="checkout-button" id="checkoutBtn" disabled>
+      Proceder al Pago
+    </button>
+  </div>
+</div>
+
+<script>
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+  function saveCart() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+
+  function renderCart() {
+    const cartItemsDiv = document.getElementById('cartItems');
+    
+    if (cart.length === 0) {
+      cartItemsDiv.innerHTML = '<div class="cart-empty">Tu carrito está vacío</div>';
+      document.getElementById('checkoutBtn').disabled = true;
+      updateSummary();
+      return;
+    }
+
+    document.getElementById('checkoutBtn').disabled = false;
+    
+    cartItemsDiv.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <img src="${item.image}" alt="${item.name}" class="cart-item-image" />
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+          <div class="cart-item-controls">
+            <button class="quantity-button" data-id="${item.id}" data-action="dec">-</button>
+            <input type="number" value="${item.quantity}" min="1" class="quantity-input" data-id="${item.id}" readonly />
+            <button class="quantity-button" data-id="${item.id}" data-action="inc">+</button>
+            <button class="remove-button" data-id="${item.id}">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    // Event listeners for quantity buttons
+    document.querySelectorAll('.quantity-button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(e.target.dataset.id);
+        const action = e.target.dataset.action;
+        
+        const item = cart.find(i => i.id === id);
+        if (item) {
+          if (action === 'inc') item.quantity++;
+          if (action === 'dec' && item.quantity > 1) item.quantity--;
+          saveCart();
+          renderCart();
+          updateCartCount();
+        }
+      });
+    });
+
+    // Event listeners for remove buttons
+    document.querySelectorAll('.remove-button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = parseInt(e.target.dataset.id);
+        cart = cart.filter(item => item.id !== id);
+        saveCart();
+        renderCart();
+        updateCartCount();
+      });
+    });
+
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const taxes = subtotal * 0.16;
+    const total = subtotal + taxes;
+
+    document.getElementById('totalItems').textContent = totalItems;
+    document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('taxes').textContent = '$' + taxes.toFixed(2);
+    document.getElementById('total').textContent = '$' + total.toFixed(2);
+  }
+
+  function updateCartCount() {
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const cartBtn = document.getElementById('cartBtn');
+    if (cartBtn) {
+      let countSpan = cartBtn.querySelector('.cart-count');
+      if (!countSpan && count > 0) {
+        countSpan = document.createElement('span');
+        countSpan.className = 'cart-count';
+        cartBtn.appendChild(countSpan);
+      }
+      if (countSpan) {
+        countSpan.textContent = count;
+      }
+    }
+  }
+
+  // Add to cart handler
+  window.addEventListener('addToCart', (e) => {
+    const product = e.detail;
+    const existingItem = cart.find(item => item.id === product.id);
+    
+    if (existingItem) {
+      existingItem.quantity++;
+    } else {
+      cart.push({ ...product, quantity: 1 });
+    }
+    
+    saveCart();
+    renderCart();
+    updateCartCount();
+    
+    // Show cart
+    document.getElementById('cartModal').classList.add('open');
+    document.getElementById('cartBackdrop').classList.add('open');
+  });
+
+  // Open/Close cart
+  window.addEventListener('openCart', () => {
+    document.getElementById('cartModal').classList.add('open');
+    document.getElementById('cartBackdrop').classList.add('open');
+  });
+
+  document.getElementById('closeCart').addEventListener('click', () => {
+    document.getElementById('cartModal').classList.remove('open');
+    document.getElementById('cartBackdrop').classList.remove('open');
+  });
+
+  document.getElementById('cartBackdrop').addEventListener('click', () => {
+    document.getElementById('cartModal').classList.remove('open');
+    document.getElementById('cartBackdrop').classList.remove('open');
+  });
+
+  document.getElementById('checkoutBtn').addEventListener('click', () => {
+    alert('¡Gracias por tu compra! Total: $' + 
+      (cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) * 1.16).toFixed(2));
+    cart = [];
+    saveCart();
+    renderCart();
+    updateCartCount();
+    document.getElementById('cartModal').classList.remove('open');
+    document.getElementById('cartBackdrop').classList.remove('open');
+  });
+
+  // Initial render
+  renderCart();
+  updateCartCount();
+</script>
